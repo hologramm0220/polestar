@@ -542,6 +542,21 @@ current level and settled board in `PolestarCharDB.skyJewels` and its mute in
 board at the saved level when that level still exists. Tetris keeps its run
 and best score account-wide in `Polestar_TetrisDB`.
 
+Which games there are comes from `Polestar_Arcade`'s TOC, which the client
+reads before the folder loads (`Arcade.ReadGames`): `## X-Polestar-Games`
+lists the ids in the picker's order, and `## X-Polestar-Game-<id>` gives a
+game's name, then `author=`, `command=` (its id when left out) and
+`gamepad`, each after a `;`; `## X-Polestar-Game-<id>-<locale>` gives the
+name (or anything else) in that language. A game added there gets its card
+button, picker entry, `/polestar <command>`, guide-menu row and chat lines
+with no change in Polestar, its words made from its name and author
+(`{game}`, `{author}` in the locale files). Freedoom Arcade, Sky Jewels and
+Tetris keep Polestar's own words and commands; a new game's command that is
+taken (by them, another game or Polestar) is left out, and it plays from the
+card and the menu. A `Polestar_Arcade` without the list offers the three
+games as before. The game's folder still hands `Arcade.Register(id, fns)` its
+`Open`, `Close` and `IsOpen`.
+
 With the game's gamepad interface on, only Tetris is offered
 (`Arcade.Available`, the picker, the flight card, the guide menu's Play
 row): it plays with the gamepad (D-pad, A, B, X, Y and Start through

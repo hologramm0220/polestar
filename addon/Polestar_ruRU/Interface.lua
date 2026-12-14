@@ -6236,6 +6236,19 @@ L["Tetris opens after the fight."] = "Tetris откроется после бо�
 L["Tetris is saved and paused for the fight: type %s to continue."] = "Tetris сохранен и поставлен на паузу из-за боя: введите %s, чтобы продолжить."
 L["Tetris is saved and paused."] = "Tetris сохранен и поставлен на паузу."
 L["Landed. Tetris is saved and paused: type %s to continue."] = "Посадка. Tetris сохранен и поставлен на паузу: введите %s, чтобы продолжить."
+-- A game Polestar_Arcade adds (X-Polestar-Games in its TOC): its words, made from the game's name
+-- ({game}) and author ({author}) where this language puts them. Machine-made from the Tetris lines above
+-- by an AI model (Claude Opus 5.5), 14 Dec 2026, and waiting for a native speaker's check.
+L["{game} by {author}"] = "{game} от {author}"
+L["Play {game}"] = "Играть в {game}"
+L["play {game}"] = "играть в {game}"
+L["play {game} by {author}"] = "играть в {game} от {author}"
+L["{game} opens after the fight."] = "{game} откроется после боя."
+L["{game} is saved and paused for the fight: type %s to continue."] = "{game} сохранен и поставлен на паузу из-за боя: введите %s, чтобы продолжить."
+L["{game} is saved and paused."] = "{game} сохранен и поставлен на паузу."
+L["Landed. {game} is saved and paused: type %s to continue."] = "Посадка. {game} сохранен и поставлен на паузу: введите %s, чтобы продолжить."
+-- L["{game} needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."] = ""
+-- L["{game} needs Polestar Arcade: turn it on in the AddOns list at character select."] = ""
 L["%s needs the keyboard and mouse. With the game's gamepad interface on, Tetris is the game that plays."] = "Для игры «%s» нужны клавиатура и мышь. С интерфейсом геймпада игры доступен только Tetris."
 -- L["Freedoom Arcade needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."] = ""
 -- L["Freedoom Arcade needs Polestar Arcade: turn it on in the AddOns list at character select."] = ""

@@ -4,6 +4,12 @@
 -- game the flight card offers (Integrations > Flight arcade, arcade.game:
 -- "freedoom" | "skyjewels" | "tetris" | "none", which offers nothing).
 --
+-- Which games: the ones Polestar_Arcade lists in its TOC (X-Polestar-Games,
+-- read before it loads: Arcade.ReadGames), so a game added there needs no
+-- change here; Freedoom Arcade, Sky Jewels and Tetris keep Polestar's own
+-- translated words, a new game gets words made from its name and author.
+-- A Polestar_Arcade without the list (older) offers these three.
+--
 -- Where they live: Polestar_Arcade, a separate optional addon, loaded
 -- on demand the first time Play is pressed (nothing of it is in memory
 -- before): Freedoom Arcade's engine and three levels, and each other game in
@@ -74,10 +80,11 @@ end)
 local Arcade = { MIN_LEFT = MIN_LEFT, LANDING = LANDING }
 ns.Arcade = Arcade
 
--- The games, in the picker's order, with what Polestar says about each.
-local GAMES = {
-	{
+-- The games Polestar has its own (translated) words for, by id.
+local KNOWN = {
+	freedoom = {
 		id = "freedoom", command = "arcade", name = L["Freedoom Arcade"], credit = L["Freedoom Arcade by petllama"], play = L["Play Freedoom Arcade"],
+		menu = L["play Freedoom Arcade by petllama"],
 		missing = L["Freedoom Arcade needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."],
 		disabled = L["Freedoom Arcade needs Polestar Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Freedoom Arcade opens after the fight."],
@@ -86,8 +93,9 @@ local GAMES = {
 		keys = L["Close Freedoom Arcade to get your keys back."],
 		landed = L["Landed. Freedoom Arcade is saved and paused: type %s to continue."],
 	},
-	{
+	skyjewels = {
 		id = "skyjewels", command = "jewels", name = L["Sky Jewels"], credit = L["Sky Jewels by RikyZ90"], play = L["Play Sky Jewels"],
+		menu = L["play Sky Jewels by RikyZ90"],
 		missing = L["Sky Jewels needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."],
 		disabled = L["Sky Jewels needs Polestar Arcade: turn it on in the AddOns list at character select."],
 		afterFight = L["Sky Jewels opens after the fight."],
@@ -95,8 +103,9 @@ local GAMES = {
 		paused = L["Sky Jewels is saved and paused."],
 		landed = L["Landed. Sky Jewels is saved and paused: type %s to continue."],
 	},
-	{
+	tetris = {
 		id = "tetris", command = "tetris", name = L["Tetris"], credit = L["Tetris by beemerwt"], play = L["Play Tetris"],
+		menu = L["play Tetris by beemerwt"],
 		pad = true, -- has gamepad controls (Polestar.Gamepad): offered with the gamepad interface too
 		missing = L["Tetris needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."],
 		disabled = L["Tetris needs Polestar Arcade: turn it on in the AddOns list at character select."],
@@ -106,8 +115,129 @@ local GAMES = {
 		landed = L["Landed. Tetris is saved and paused: type %s to continue."],
 	},
 }
-local BY_ID = {}
-for _, g in ipairs(GAMES) do BY_ID[g.id] = g end
+-- The order without a list from Polestar_Arcade (an older copy, or none installed).
+local BUILT_IN = { "freedoom", "skyjewels", "tetris" }
+
+-- A game Polestar has no words of its own for: its words made from its name
+-- and author, as Polestar_Arcade's TOC gives them (Arcade.ReadGames).
+local function described(id, d)
+	local name, author = d.name, d.author
+	-- {game} and {author} where the language puts them; a "%s" left in is the command, filled in later.
+	local function say(text) return (text:gsub("{game}", function() return name end):gsub("{author}", function() return author end)) end
+	return {
+		id = id, command = d.command, name = name, pad = d.pad,
+		credit = author and say(L["{game} by {author}"]) or name,
+		play = say(L["Play {game}"]),
+		menu = author and say(L["play {game} by {author}"]) or say(L["play {game}"]),
+		missing = say(L["{game} needs Polestar Arcade, a separate addon. Install it from Polestar Client's Add-ons page, or get Polestar Arcade on CurseForge."]),
+		disabled = say(L["{game} needs Polestar Arcade: turn it on in the AddOns list at character select."]),
+		afterFight = say(L["{game} opens after the fight."]),
+		fight = say(L["{game} is saved and paused for the fight: type %s to continue."]),
+		paused = say(L["{game} is saved and paused."]),
+		landed = say(L["Landed. {game} is saved and paused: type %s to continue."]),
+	}
+end
+
+-- Polestar_Arcade says which games it has in its TOC, readable before it
+-- loads (it loads on demand), so a new game needs nothing added here:
+--   ## X-Polestar-Games: freedoom, skyjewels, tetris, mygame
+--   ## X-Polestar-Game-mygame: My Game; author=Someone; command=mygame; gamepad
+--   ## X-Polestar-Game-mygame-deDE: Mein Spiel
+-- The list is the picker's order. A game's own field gives its name first,
+-- then its author, its command (/polestar <command>; its id when left out)
+-- and "gamepad" when it plays with the gamepad; a field with the client's
+-- locale after the id gives the name (and anything else) in that language.
+-- A game Polestar knows (KNOWN) keeps its own words and command whatever
+-- the field says. Freedoom Arcade is always there (the standalone addon
+-- plays it without Polestar_Arcade), first unless the list puts it elsewhere.
+-- -> { { id, name, author, command, pad } } in order, nil without a list.
+local function meta(field)
+	local A = C_AddOns
+	local get = A and A.GetAddOnMetadata or GetAddOnMetadata
+	if type(get) ~= "function" then return nil end
+	local ok, v = pcall(get, BUNDLED, field)
+	v = ok and ns.Compat.Readable(v) or nil
+	if type(v) ~= "string" then return nil end
+	v = v:match("^%s*(.-)%s*$")
+	return v ~= "" and v or nil
+end
+
+local function parse(text, into)
+	if not text then return end
+	local first = true
+	for part in text:gmatch("[^;]+") do
+		part = part:match("^%s*(.-)%s*$")
+		local k, v = part:match("^(%a+)%s*=%s*(.-)$")
+		if k then
+			k = k:lower()
+			if k == "name" or k == "author" or k == "command" then into[k] = v ~= "" and v or nil end
+		elseif part:lower() == "gamepad" then
+			into.pad = true
+		elseif first and part ~= "" then
+			into.name = part
+		end
+		first = false
+	end
+end
+
+-- Text from another addon, shown in our frames and chat: no escape sequences,
+-- no "%" (its words go through string.format with the command).
+local function plain(v)
+	if type(v) ~= "string" then return nil end
+	v = v:gsub("|", "||"):gsub("%%", "")
+	return v ~= "" and v or nil
+end
+
+function Arcade.ReadGames()
+	local list = meta("X-Polestar-Games")
+	if not list then return nil end
+	local locale = GetLocale and GetLocale() or "enUS"
+	local out, seen = {}, {}
+	for id in list:gmatch("[^,%s]+") do
+		id = id:lower()
+		if not seen[id] and id:match("^%a[%w_]*$") then
+			seen[id] = true
+			local d = {}
+			parse(meta("X-Polestar-Game-" .. id), d)
+			parse(meta("X-Polestar-Game-" .. id .. "-" .. locale), d)
+			local command = (d.command or id):lower()
+			if not command:match("^%a[%w_]*$") then command = id end
+			out[#out + 1] = { id = id, name = plain(d.name) or id, author = plain(d.author), command = command, pad = d.pad or nil }
+		end
+	end
+	if not seen.freedoom then table.insert(out, 1, { id = "freedoom" }) end
+	return out
+end
+
+-- The games, in the picker's order, with what Polestar says about each.
+local GAMES, BY_ID = {}, {}
+do
+	local found = Arcade.ReadGames()
+	if not found then
+		found = {}
+		for i, id in ipairs(BUILT_IN) do found[i] = { id = id } end
+	end
+	-- The known games' commands first: a new game never takes one of them.
+	local commands = {}
+	for _, d in ipairs(found) do
+		if KNOWN[d.id] then commands[KNOWN[d.id].command] = true end
+	end
+	for _, d in ipairs(found) do
+		local g = KNOWN[d.id]
+		if not g then
+			g = described(d.id, d)
+			-- A command another game (or Polestar itself) has: the game opens from the card and the menu only.
+			if commands[g.command] or (ns.HasCommand and ns.HasCommand(g.command)) then g.command = nil end
+			if g.command then commands[g.command] = true end
+		end
+		GAMES[#GAMES + 1] = g
+		BY_ID[g.id] = g
+	end
+end
+
+-- Every game Polestar_Arcade has, there or not, in the picker's order (the
+-- settings' picker, the commands list): { { id, name, credit, command, ... } }.
+function Arcade.All() return GAMES end
 
 ---------------------------------------------------------------------------
 -- The games
@@ -331,11 +461,11 @@ function Arcade.ResumeCommand(id)
 		local slash = SlashCmdList and SlashCmdList.FREEDOOMARCADE
 		if type(slash) == "function" then return "/doom" end
 	end
-	return "/polestar " .. g.command
+	return g.command and "/polestar " .. g.command or "/polestar"
 end
 
 for _, g in ipairs(GAMES) do
-	ns.RegisterCommand(g.command, function() Arcade.Open(g.id) end, g.play)
+	if g.command then ns.RegisterCommand(g.command, function() Arcade.Open(g.id) end, g.play) end
 end
 
 ---------------------------------------------------------------------------

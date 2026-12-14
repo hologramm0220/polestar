@@ -26,14 +26,17 @@ end
 -- (Polestar_Arcade ships them; the standalone Freedoom Arcade addon takes its place when installed). With the
 -- game's gamepad interface on it shows too, with only the games that play there (Tetris), so a search for
 -- "arcade" finds it; a saved Freedoom Arcade or Sky Jewels stays saved and shows as the Tetris the flight offers.
-local ARCADE = {
-	{ value = "freedoom", label = L["Freedoom Arcade"] }, { value = "skyjewels", label = L["Sky Jewels"] }, { value = "tetris", label = L["Tetris"] },
-}
+-- The games are the ones Polestar_Arcade lists (ns.Arcade.All), so a game it adds is in the picker and its search.
+local ARCADE, FOUND = {}, ""
 if ns.Arcade then
+	for _, g in ipairs(ns.Arcade.All()) do
+		ARCADE[#ARCADE + 1] = { value = g.id, label = g.name }
+		if g.id ~= "freedoom" and g.id ~= "skyjewels" and g.id ~= "tetris" then FOUND = FOUND .. ", " .. g.name:lower() end
+	end
 	register({ page = L["Integrations"], section = L["Flight arcade"], controls = {
 		{ kind = "dropdown", key = "arcade.game", label = L["Game on flights"],
 			help = L["On a flight with a minute or more to go, Polestar offers a game to play while you wait: Freedoom Arcade by petllama (three levels of Freedoom, or the whole game when the Freedoom Arcade addon is installed), Sky Jewels by RikyZ90, a match-three game, or Tetris by beemerwt. The card under the flight timer plays the one you pick. 10 seconds before you land, the game is saved, paused and closed. /polestar arcade, /polestar jewels and /polestar tetris open them any time. With the game's gamepad interface on, only Tetris is offered, because it plays with the gamepad: Freedoom Arcade and Sky Jewels need the keyboard and mouse. There, slash commands are off: open Tetris from the guide window's menu or the Run a command box."],
-			search = "doom, freedoom, arcade, game, flight, taxi, petllama, sky jewels, match three, jewels, rikyz90, tetris, blocks, beemerwt, gamepad, controller, steam deck",
+			search = "doom, freedoom, arcade, game, flight, taxi, petllama, sky jewels, match three, jewels, rikyz90, tetris, blocks, beemerwt, gamepad, controller, steam deck" .. FOUND,
 			-- A control reads back what it wrote, except with the gamepad interface, where a saved game that can't be played shows as the one offered.
 			get = function() return ns.GamepadUI() and ns.Arcade.Shown() or ns.Get("arcade.game") end,
 			choices = function()

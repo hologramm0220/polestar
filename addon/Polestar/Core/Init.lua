@@ -1757,6 +1757,11 @@ function ns.RegisterCommand(name, fn, help, quiet)
 	commands[name] = { fn = fn, help = help, quiet = quiet and true or nil }
 end
 
+-- Is the command taken (Maps/Arcade.lua leaves a game's command alone that is)?
+function ns.HasCommand(name)
+	return type(name) == "string" and (name:lower() == "help" or commands[name:lower()] ~= nil)
+end
+
 local function showHelp()
 	ns.Print(L["Commands"])
 	for i = 1, #commandOrder do

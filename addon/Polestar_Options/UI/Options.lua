@@ -956,15 +956,18 @@ local function buildAbout(view)
 	whyText:SetText(table.concat(paras, "\n\n"))
 	local whyClose = W.Text(view, "title", "text")
 	whyClose:SetText(L["Open source and free is the future."])
+	-- A line for each game Polestar_Arcade lists (Maps/Arcade.lua), the ones it adds too.
+	local games = ""
+	for _, g in ipairs(ns.Arcade and ns.Arcade.All() or {}) do
+		if g.command then games = games .. hex .. "/polestar " .. g.command .. "|r  \226\128\148  " .. g.menu .. "\n" end
+	end
 	local cmdH, cmdText = block(L["Commands"], hex .. "/polestar|r  \226\128\148  " .. L["show or hide the guide window"] .. "\n"
 		.. hex .. "/polestar guides|r  \226\128\148  " .. L["choose a guide"] .. "\n"
 		.. hex .. "/polestar next, prev, skip|r  \226\128\148  " .. L["move through steps"] .. "\n"
 		.. hex .. "/polestar install|r  \226\128\148  " .. L["set Polestar up again, a page at a time"] .. "\n"
 		.. hex .. "/polestar lite, full|r  \226\128\148  " .. L["switch between Lite Mode and Full Mode"] .. "\n"
 		.. hex .. "/polestar report|r  \226\128\148  " .. L["report a problem with a step on the Polestar Discord"] .. "\n"
-		.. hex .. "/polestar arcade|r  \226\128\148  " .. L["play Freedoom Arcade by petllama"] .. "\n"
-		.. hex .. "/polestar jewels|r  \226\128\148  " .. L["play Sky Jewels by RikyZ90"] .. "\n"
-		.. hex .. "/polestar tetris|r  \226\128\148  " .. L["play Tetris by beemerwt"] .. "\n"
+		.. games
 		.. hex .. "/polestar help|r  \226\128\148  " .. L["every command"])
 	-- Install (UI/Welcome.lua) and what's new, first under the hero: the
 	-- setup a new character gets, again whenever the player wants it.
